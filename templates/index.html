@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Recommender - Discover Your Next Favorite Song</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Music Recommender</h1>
+            <p class="tagline">Discover your next favorite song with AI-powered recommendations</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="search">Search & Rate</button>
+            <button class="tab-btn" data-tab="recommendations">Get Recommendations</button>
+            <button class="tab-btn" data-tab="mood">Mood-Based</button>
+            <button class="tab-btn" data-tab="playlist">Generate Playlist</button>
+            <button class="tab-btn" data-tab="preferences">My Preferences</button>
+        </nav>
+
+        <!-- Search & Rate Tab -->
+        <div class="tab-content active" id="search">
+            <div class="search-section">
+                <h2>Search for Music</h2>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search for songs, artists, or albums...">
+                    <button id="search-btn">Search</button>
+                </div>
+                <div id="search-results" class="results-grid"></div>
+            </div>
+        </div>
+
+        <!-- Recommendations Tab -->
+        <div class="tab-content" id="recommendations">
+            <h2>Get Personalized Recommendations</h2>
+            <div class="recommendation-methods">
+                <button class="method-btn" data-method="collaborative">
+                    <h3>Collaborative Filtering</h3>
+                    <p>Based on users with similar taste</p>
+                </button>
+                <button class="method-btn" data-method="content">
+                    <h3>Content-Based</h3>
+                    <p>Based on song features you like</p>
+                </button>
+                <button class="method-btn" data-method="hybrid">
+                    <h3>Hybrid (Best)</h3>
+                    <p>Combines both methods</p>
+                </button>
+            </div>
+            <div id="recommendation-results" class="results-grid"></div>
+        </div>
+
+        <!-- Mood-Based Tab -->
+        <div class="tab-content" id="mood">
+            <h2>Find Music by Mood</h2>
+            <div class="mood-grid">
+                <button class="mood-btn" data-mood="happy">😊 Happy</button>
+                <button class="mood-btn" data-mood="sad">😢 Sad</button>
+                <button class="mood-btn" data-mood="energetic">⚡ Energetic</button>
+                <button class="mood-btn" data-mood="calm">😌 Calm</button>
+                <button class="mood-btn" data-mood="party">🎉 Party</button>
+                <button class="mood-btn" data-mood="focus">🎯 Focus</button>
+            </div>
+            <div id="mood-results" class="results-grid"></div>
+        </div>
+
+        <!-- Playlist Generator Tab -->
+        <div class="tab-content" id="playlist">
+            <h2>Generate a Playlist</h2>
+            <div class="playlist-builder">
+                <div class="seed-tracks">
+                    <h3>Selected Seed Tracks:</h3>
+                    <div id="seed-tracks-list"></div>
+                    <p class="hint">Search and select 1-5 tracks to start building your playlist</p>
+                </div>
+                <button id="generate-playlist-btn" class="primary-btn" disabled>Generate Playlist</button>
+            </div>
+            <div id="playlist-results" class="results-grid"></div>
+        </div>
+
+        <!-- My Preferences Tab -->
+        <div class="tab-content" id="preferences">
+            <h2>Your Music Preferences</h2>
+            <div id="preferences-stats" class="stats-section"></div>
+            <div id="liked-tracks" class="results-grid"></div>
+        </div>
+    </div>
+
+    <div id="track-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="track-details"></div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
