@@ -79,11 +79,21 @@ def rate_track():
     recommender.add_user_preference(user_id, track_id, rating)
     recommender.add_listening_history(user_id, track_id)
     
-    # Get and cache track features if we haven't already
-    if track_id not in recommender.track_features and spotify_client:
-        features = spotify_client.get_track_features(track_id)
-        if features:
-            recommender.set_track_features(track_id, features)
+    # Get and cache track features and metadata if we haven't already
+    if spotify_client:
+        if track_id not in recommender.track_features:
+            features = spotify_client.get_track_features(track_id)
+            if features:
+                recommender.set_track_features(track_id, features)
+        
+        if track_id not in recommender.track_metadata:
+            track_info = spotify_client.get_track_info(track_id)
+            if track_info:
+                metadata = {
+                    'artist': track_info.get('artist', 'Unknown'),
+                    'genres': track_info.get('genres', [])
+                }
+                recommender.set_track_metadata(track_id, metadata)
     
     # Save preferences
     recommender.save_preferences(Config.USER_PREFERENCES_FILE)
@@ -254,6 +264,164 @@ def cache_track_features():
                 cached_count += 1
                 
     return jsonify({'cached': cached_count})
+
+
+@app.route('/recently-played')
+def recently_played():
+    """Get recently played tracks"""
+    user_id = session.get('user_id', 'default_user')
+    n = request.args.get('n', 20, type=int)
+    
+    track_ids = recommender.get_recently_played(user_id, n)
+    
+    # Fetch track details
+    tracks = []
+    if spotify_client:
+        for track_id in track_ids:
+            track_info = spotify_client.get_track_info(track_id)
+            if track_info:
+                tracks.append(track_info)
+                
+    return jsonify({'tracks': tracks})
+
+
+@app.route('/similar/<track_id>')
+def similar_tracks(track_id):
+    """Find tracks similar to the given track"""
+    n = request.args.get('n', 10, type=int)
+    
+    try:
+        similar = recommender.find_similar_tracks(track_id, n)
+        
+        # Fetch track details
+        tracks = []
+        if spotify_client:
+            for tid, score in similar:
+                track_info = spotify_client.get_track_info(tid)
+                if track_info:
+                    track_info['similarity_score'] = float(score)
+                    tracks.append(track_info)
+                    
+        return jsonify({'tracks': tracks, 'source_track_id': track_id})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/filter', methods=['POST'])
+def filter_tracks():
+    """Filter tracks by audio feature ranges"""
+    data = request.json
+    filters = data.get('filters', {})
+    n = data.get('n', 50)
+    
+    try:
+        # Convert filter format: {'danceability_min': 0.6, 'danceability_max': 1.0} 
+        # to {'danceability': (0.6, 1.0)}
+        formatted_filters = {}
+        processed_features = set()
+        
+        for key, value in filters.items():
+            if '_min' in key:
+                feature = key.replace('_min', '')
+                if feature not in processed_features:
+                    min_val = filters.get(f'{feature}_min', 0)
+                    max_val = filters.get(f'{feature}_max', 1)
+                    formatted_filters[feature] = (min_val, max_val)
+                    processed_features.add(feature)
+                    
+        track_ids = recommender.filter_by_audio_features(formatted_filters, n)
+        
+        # Fetch track details
+        tracks = []
+        if spotify_client:
+            for track_id in track_ids:
+                track_info = spotify_client.get_track_info(track_id)
+                if track_info:
+                    tracks.append(track_info)
+                    
+        return jsonify({'tracks': tracks, 'filters': formatted_filters})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/statistics')
+def user_statistics():
+    """Get detailed user listening statistics"""
+    user_id = session.get('user_id', 'default_user')
+    
+    try:
+        stats = recommender.get_listening_statistics(user_id)
+        return jsonify(stats)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/queue/<track_id>')
+def smart_queue(track_id):
+    """Generate a smart queue based on current track"""
+    length = request.args.get('length', 10, type=int)
+    
+    try:
+        queue_track_ids = recommender.create_smart_queue(track_id, length)
+        
+        # Fetch track details
+        tracks = []
+        if spotify_client:
+            for tid in queue_track_ids:
+                track_info = spotify_client.get_track_info(tid)
+                if track_info:
+                    tracks.append(track_info)
+                    
+        return jsonify({'queue': tracks, 'source_track_id': track_id})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/compare', methods=['POST'])
+def compare_tracks():
+    """Compare audio features between two tracks"""
+    data = request.json
+    track_id1 = data.get('track_id1')
+    track_id2 = data.get('track_id2')
+    
+    if not track_id1 or not track_id2:
+        return jsonify({'error': 'Two track IDs required'}), 400
+        
+    try:
+        comparison = recommender.compare_tracks(track_id1, track_id2)
+        
+        # Add track info
+        if spotify_client and comparison:
+            track1_info = spotify_client.get_track_info(track_id1)
+            track2_info = spotify_client.get_track_info(track_id2)
+            comparison['track1_info'] = track1_info
+            comparison['track2_info'] = track2_info
+            
+        return jsonify(comparison)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/export', methods=['GET'])
+def export_data():
+    """Export all user data"""
+    try:
+        data = recommender.export_data()
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/import', methods=['POST'])
+def import_data():
+    """Import user data"""
+    try:
+        data = request.json
+        recommender.import_data(data)
+        recommender.save_preferences(Config.USER_PREFERENCES_FILE)
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 if __name__ == '__main__':

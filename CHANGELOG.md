@@ -5,6 +5,85 @@ All notable changes to the Music Recommender project will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-01-31
+
+### 🎊 Major Feature Update
+
+#### Added
+- **Recently Played Tracking**
+  - Automatic tracking of last 50 played tracks per user
+  - New API endpoint `GET /recently-played` to retrieve listening history
+  - Seamless integration with existing listening history system
+
+- **Similar Tracks Discovery**
+  - Find tracks similar to any given track based on audio features
+  - Cosine similarity calculation across multiple audio dimensions
+  - New API endpoint `GET /similar/<track_id>` with similarity scores
+  - Supports similarity-based recommendations
+
+- **Audio Feature Filtering**
+  - Advanced filtering by audio features (danceability, energy, valence, etc.)
+  - Customizable range filters for multiple features simultaneously
+  - New API endpoint `POST /filter` with flexible filter criteria
+  - Intelligent scoring system to rank matching tracks
+
+- **Listening Statistics Dashboard**
+  - Comprehensive listening analytics per user
+  - Total tracks rated and total listens counter
+  - Rating distribution breakdown (loved/liked/disliked)
+  - Diversity score showing variety in musical taste
+  - Top 5 favorite artists tracking
+  - Top 5 favorite genres tracking
+  - New API endpoint `GET /statistics`
+
+- **Smart Queue Feature**
+  - Automatic queue generation based on current track
+  - Filters out recently played tracks for variety
+  - Uses similarity algorithms for cohesive listening experience
+  - New API endpoint `GET /queue/<track_id>`
+
+- **Track Comparison Tool**
+  - Side-by-side audio feature comparison
+  - Feature difference calculations
+  - Overall similarity score between tracks
+  - New API endpoint `POST /compare`
+  - Useful for understanding why recommendations are made
+
+- **Export/Import Functionality**
+  - Complete data backup capability
+  - Export all user preferences, history, and track data
+  - Import data to restore or transfer between devices
+  - New API endpoints `GET /export` and `POST /import`
+  - JSON format for easy portability
+  - Includes export timestamp for versioning
+
+- **Enhanced Track Metadata**
+  - Storage of artist and genre information
+  - Automatic metadata caching on track rating
+  - Supports analytics and favorite calculations
+  - Integrated with existing track feature storage
+
+#### Changed
+- **Recommendation Engine**
+  - Enhanced `add_listening_history` to update recently played
+  - Improved data persistence to include new fields
+  - Updated save/load functions for backward compatibility
+
+- **API Enhancement**
+  - Updated `/rate` endpoint to cache track metadata
+  - Improved error handling across all new endpoints
+  - Better response formatting with additional context
+
+- **Demo Scripts**
+  - Added `demo_new_features.py` showcasing all new capabilities
+  - Interactive demonstrations of each feature
+  - Usage examples for API integration
+
+#### Fixed
+- Track metadata now properly cached on first rating
+- Recently played list maintains chronological order
+- Export includes all necessary data for complete restoration
+
 ## [1.0.0] - 2026-01-29
 
 ### 🎉 Initial Release

@@ -9,6 +9,7 @@ An intelligent music recommendation system powered by machine learning and the S
 - **Content-Based Filtering**: Suggestions based on audio features you enjoy
 - **Hybrid Approach**: Combines both methods for the best results
 - **Mood-Based Recommendations**: Find music that matches your current mood (happy, sad, energetic, calm, party, focus)
+- **Similar Tracks Discovery**: Find tracks that sound similar to any given track
 
 ### 🎼 Spotify Integration
 - Search the entire Spotify catalog
@@ -23,23 +24,40 @@ An intelligent music recommendation system powered by machine learning and the S
 - Track details modal with audio preview
 - User preference dashboard
 
-### 📊 Data Visualization
+### 📊 Data Visualization & Analytics
 - Audio feature radar charts
 - Listening history timeline
 - Rating distribution analysis
 - Mood distribution scatter plots
 - Feature comparison between liked and disliked songs
+- **Favorite Artists & Genres**: See your most listened to artists and genres
+- **Listening Statistics Dashboard**: Track your music discovery journey
+  - Total tracks rated and listened
+  - Rating distribution (loved, liked, disliked)
+  - Diversity score showing variety in your taste
+  - Top artists and genres
 
-### 🎹 Playlist Generation
-- AI-powered playlist generation from seed tracks
-- Creates smooth transitions between songs
-- Coherent flow based on audio features
-- Export playlists to Spotify (with authentication)
+### 🎹 Smart Playback Features
+- **AI-Powered Playlist Generation**: Create playlists from seed tracks with smooth transitions
+- **Smart Queue**: Automatically queue similar tracks based on what's playing
+- **Recently Played**: Track your listening history
+- **Audio Feature Filters**: Find tracks matching specific criteria (e.g., high energy dance tracks)
 
-### 💾 Persistent Learning
-- Saves your preferences and listening history
-- Learns from your ratings to improve recommendations
+### 🔄 Track Analysis & Comparison
+- **Track Comparison**: Compare audio features side-by-side between two tracks
+- **Similarity Scoring**: See how similar tracks are based on multiple audio features
+- **Feature Profiling**: Detailed breakdown of each track's audio characteristics
+
+### 💾 Data Management
+- **Persistent Learning**: Saves your preferences and listening history
+- **Export/Import**: Backup and restore your entire music profile
+- **Cross-Device Sync**: Import your data on different devices
 - Tracks listening patterns over time
+
+### 🎼 Advanced Filtering
+- Filter by danceability, energy, valence, acousticness, tempo, and more
+- Combine multiple filters for precise track discovery
+- Discover hidden gems that match your exact mood
 
 ## 🚀 Getting Started
 
@@ -146,18 +164,34 @@ music-recommender/
 ### Search & Track Info
 - `GET /search?q=<query>` - Search for tracks
 - `GET /track/<track_id>` - Get track details and audio features
+- `GET /similar/<track_id>?n=<number>` - Find tracks similar to a given track
 
 ### Ratings & Preferences
 - `POST /rate` - Rate a track
 - `GET /user/preferences` - Get user preferences and history
+- `GET /statistics` - Get detailed listening statistics (total tracks, favorite artists/genres, diversity score)
 
 ### Recommendations
 - `GET /recommend/<method>` - Get recommendations (collaborative/content/hybrid)
 - `GET /recommend/mood/<mood>` - Get mood-based recommendations
 - `POST /spotify/recommendations` - Get Spotify API recommendations
 
-### Playlist Generation
+### Playlist & Queue
 - `POST /playlist/generate` - Generate a playlist from seed tracks
+- `GET /queue/<track_id>?length=<number>` - Create smart queue based on current track
+- `GET /recently-played?n=<number>` - Get recently played tracks
+
+### Filtering & Discovery
+- `POST /filter` - Filter tracks by audio feature ranges
+  - Body: `{"filters": {"danceability_min": 0.6, "danceability_max": 1.0, "energy_min": 0.7, "energy_max": 1.0}, "n": 50}`
+
+### Track Analysis
+- `POST /compare` - Compare audio features between two tracks
+  - Body: `{"track_id1": "...", "track_id2": "..."}`
+
+### Data Management
+- `GET /export` - Export all user data (backup)
+- `POST /import` - Import user data (restore from backup)
 
 ### Utilities
 - `GET /genres` - Get available genres

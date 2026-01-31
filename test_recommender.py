@@ -161,6 +161,128 @@ class TestMusicRecommender:
                 recommender.add_user_preference(user_id, track_id, rating)
         
         assert len(recommender.user_preferences) == 5
+    
+    def test_recently_played(self, recommender):
+        """Test recently played tracking"""
+        # Add listening history
+        recommender.add_listening_history('user1', 'track1')
+        recommender.add_listening_history('user1', 'track2')
+        recommender.add_listening_history('user1', 'track3')
+        recommender.add_listening_history('user1', 'track1')  # Duplicate
+        
+        # Get recently played
+        recent = recommender.get_recently_played('user1', n=5)
+        
+        assert len(recent) == 3  # Should have 3 unique tracks
+        assert recent[0] == 'track1'  # Most recent should be first
+        assert recent[1] == 'track3'
+        assert recent[2] == 'track2'
+    
+    def test_find_similar_tracks(self, sample_data):
+        """Test finding similar tracks"""
+        similar = sample_data.find_similar_tracks('track1', n_recommendations=2)
+        
+        assert len(similar) > 0
+        # track2 should be most similar to track1
+        assert similar[0][0] == 'track2'
+        # Similarity scores should be between 0 and 1
+        for track_id, score in similar:
+            assert 0 <= score <= 1
+    
+    def test_filter_by_audio_features(self, sample_data):
+        """Test filtering tracks by audio features"""
+        # Filter for high energy, high danceability tracks
+        filters = {
+            'danceability': (0.7, 1.0),
+            'energy': (0.6, 1.0)
+        }
+        
+        matching = sample_data.filter_by_audio_features(filters, n_results=10)
+        
+        # track1, track2, and track4 should match
+        assert len(matching) >= 2
+        assert 'track3' not in matching  # Low energy track
+    
+    def test_listening_statistics(self, sample_data):
+        """Test listening statistics calculation"""
+        # Add track metadata
+        sample_data.set_track_metadata('track1', {
+            'artist': 'Artist A',
+            'genres': ['rock', 'indie']
+        })
+        sample_data.set_track_metadata('track2', {
+            'artist': 'Artist A',
+            'genres': ['rock']
+        })
+        
+        stats = sample_data.get_listening_statistics('user1')
+        
+        assert stats['total_tracks'] == 3
+        assert stats['loved_tracks'] >= 1  # track1 rated 0.9
+        assert stats['disliked_tracks'] >= 1  # track3 rated 0.2
+        assert 'diversity_score' in stats
+        assert isinstance(stats['favorite_artists'], list)
+    
+    def test_smart_queue(self, sample_data):
+        """Test smart queue generation"""
+        # Add some listening history
+        sample_data.add_listening_history('user1', 'track1')
+        sample_data.add_listening_history('user1', 'track2')
+        
+        # Create queue starting from track1
+        queue = sample_data.create_smart_queue('track1', queue_length=2)
+        
+        assert len(queue) > 0
+        # Recently played tracks should be filtered out
+        assert 'track1' not in queue
+        assert 'track2' not in queue
+    
+    def test_compare_tracks(self, sample_data):
+        """Test track comparison"""
+        comparison = sample_data.compare_tracks('track1', 'track2')
+        
+        assert 'track1_features' in comparison
+        assert 'track2_features' in comparison
+        assert 'differences' in comparison
+        assert 'similarity_score' in comparison
+        
+        # Similarity score should be between 0 and 1
+        assert 0 <= comparison['similarity_score'] <= 1
+        
+        # track1 and track2 should be quite similar
+        assert comparison['similarity_score'] > 0.8
+    
+    def test_export_import_data(self, sample_data):
+        """Test data export and import"""
+        # Export data
+        exported = sample_data.export_data()
+        
+        assert 'user_preferences' in exported
+        assert 'listening_history' in exported
+        assert 'track_features' in exported
+        assert 'export_date' in exported
+        
+        # Create new recommender and import
+        new_recommender = MusicRecommender()
+        new_recommender.import_data(exported)
+        
+        # Verify data was imported correctly
+        assert new_recommender.user_preferences == sample_data.user_preferences
+        assert new_recommender.track_features == sample_data.track_features
+        assert len(new_recommender.listening_history) == len(sample_data.listening_history)
+    
+    def test_track_metadata_storage(self, recommender):
+        """Test storing and retrieving track metadata"""
+        metadata = {
+            'artist': 'Test Artist',
+            'genres': ['rock', 'alternative']
+        }
+        
+        recommender.set_track_metadata('track1', metadata)
+        
+        assert 'track1' in recommender.track_metadata
+        assert recommender.track_metadata['track1']['artist'] == 'Test Artist'
+        assert 'rock' in recommender.track_metadata['track1']['genres']
 
 
 class TestMoodMapping:
@@ -232,3 +354,5 @@ class TestPlaylistGeneration:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
+
+
